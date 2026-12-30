@@ -1,4 +1,3 @@
-
 {
   "repoName": "Atlas",
   "author": "akar1os",
@@ -6,12 +5,11 @@
     {
       "id": "akar1os.gravity.reborn",
       "name": "Gravity Reborn",
-      "description": "Full physics for Home Screen icons with gravity, collision and bounce.",
-      "version": "1.0.0",
+      "description": "Home Screen icon physics: gravity, collisions, bounce and motion steering. Dock excluded.",
+      "version": "1.0.1",
       "symbol": "atom",
       "author": "akar1os",
       "scriptURL": "https://raw.githubusercontent.com/akar1os/Atlas/main/GravityReborn.js"
     }
   ]
 }
-
