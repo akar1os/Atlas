@@ -14,10 +14,14 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download Atlas manifest and script
+        run: |
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/akar1os/Atlas/main/repotweaks.json \
+            --output repotweaks.json
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/akar1os/Atlas/main/GravityReborn.js \
+            --output GravityReborn.js
 
       - name: Validate repository manifest
         run: |
