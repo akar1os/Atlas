@@ -3,8 +3,8 @@
 //  Gravity Reborn native physics backend, adapted from Cyanide Gravity Lite.
 //
 
-#ifndef gravitylite_h
-#define gravitylite_h
+#ifndef gravityreborn_h
+#define gravityreborn_h
 
 #import <stdbool.h>
 
@@ -25,4 +25,4 @@ bool gravityreborn_explosion_in_session(double force);
 bool gravityreborn_update_gravity_angle_in_session(double angle, double magnitude);
 void gravityreborn_forget_remote_state(void);
 
-#endif /* gravitylite_h */
+#endif /* gravityreborn_h */

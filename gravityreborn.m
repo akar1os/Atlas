@@ -1,6 +1,6 @@
 //
-//  gravitylite.m
-//  RemoteCall-only core port of Julio Verne's Gravity tweak.
+//  gravityreborn.m
+//  Gravity Reborn native backend adapted from Cyanide Gravity Lite.
 //
 
 #import "gravityreborn.h"
@@ -41,8 +41,8 @@ typedef struct {
 
 static uint64_t s_gravity_ptrs[8];
 static volatile int s_gravity_ptr_count = 0;
-static const uint64_t kGravityRebornOverlayTag = 0x47524156ULL; // "GRAV"
-static const double kGravityRebornSnapshotScale = 1.22;
+static const uint64_t kGravityLiteOverlayTag = 0x47524156ULL; // "GRAV"
+static const double kGravityLiteSnapshotScale = 1.22;
 
 static uint64_t gl_safe_msg(uint64_t obj, const char *selName,
                             uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3)
@@ -447,7 +447,7 @@ static uint64_t gl_overlay_for_list_view(uint64_t listView, GL_CGRect *overlayFr
 
     uint64_t overlay = gl_view_with_frame(overlayFrame);
     if (!r_is_objc_ptr(overlay)) return 0;
-    gl_set_integer(overlay, "setTag:", kGravityRebornOverlayTag);
+    gl_set_integer(overlay, "setTag:", kGravityLiteOverlayTag);
     gl_set_bool(overlay, "setClipsToBounds:", true);
     gl_set_bool(overlay, "setUserInteractionEnabled:", false);
     r_msg2_main(window, "addSubview:", overlay, 0, 0, 0);
@@ -547,7 +547,7 @@ static int gl_cleanup_gravity_overlays_in_window(uint64_t window, uint64_t uiVie
         uint64_t view = gl_array_object(subviews, i);
         if (!r_is_objc_ptr(view)) continue;
 
-        if (r_msg(view, selTag, 0, 0, 0, 0) != kGravityRebornOverlayTag) continue;
+        if (r_msg(view, selTag, 0, 0, 0, 0) != kGravityLiteOverlayTag) continue;
 
         r_msg2_main(view, "removeFromSuperview", 0, 0, 0, 0);
         removed++;
@@ -1013,7 +1013,7 @@ static bool gl_build_group_ios26_per_icon(uint64_t groups,
     r_settle_us(oldSettle);
 
     if (added <= 0) {
-        printf("[GRAVITY REBORN] No visible icons found for this group.\n");
+        printf("[GRAVITY] No visible icons found for this group.\n");
         gl_restore_live_items(liveItems, liveParents, liveFrames);
         r_msg2_main(overlay, "removeFromSuperview", 0, 0, 0, 0);
         gl_release(overlay);
@@ -1026,7 +1026,7 @@ static bool gl_build_group_ios26_per_icon(uint64_t groups,
 
     uint64_t animator = gl_animator_for_reference_view(overlay);
     if (!r_is_objc_ptr(animator)) {
-        printf("[GRAVITY REBORN] Could not start physics for this icon group.\n");
+        printf("[GRAVITY] Could not start physics for this icon group.\n");
         gl_restore_live_items(liveItems, liveParents, liveFrames);
         r_msg2_main(overlay, "removeFromSuperview", 0, 0, 0, 0);
         gl_release(overlay);
@@ -1096,7 +1096,7 @@ static bool gl_build_group_ios26_per_icon(uint64_t groups,
 
     uint64_t isRunning = gl_safe_msg(animator, "isRunning", 0, 0, 0, 0);
     uint64_t behaviorCount = gl_array_count(gl_safe_msg(animator, "behaviors", 0, 0, 0, 0));
-    printf("[GRAVITY REBORN] Captured %s: %d live item(s) (%.0f×%.0f pt), physics=%s behaviors=%llu\n",
+    printf("[GRAVITY] Captured %s: %d live item(s) (%.0f×%.0f pt), physics=%s behaviors=%llu\n",
            isDock ? "dock" : "home screen",
            added,
            overlayFrame.w, overlayFrame.h,
@@ -1186,7 +1186,7 @@ static bool gl_build_group(uint64_t groups,
         bool widgetSizedItem = !isDock &&
                                (iconInOverlay.w >= 88.0 || iconInOverlay.h >= 88.0);
         if (!widgetSizedItem) {
-            iconInOverlay = gl_rect_scale_about_center(iconInOverlay, kGravityRebornSnapshotScale);
+            iconInOverlay = gl_rect_scale_about_center(iconInOverlay, kGravityLiteSnapshotScale);
         }
         uint64_t physicsItem = 0;
         if (widgetSizedItem) {
@@ -1305,7 +1305,7 @@ static bool gl_build_group(uint64_t groups,
     }
 
 
-    printf("[GRAVITY REBORN] Captured %s snapshots: %d item(s), %d icon API view(s) + %d widget-sized view(s) (%.0f×%.0f pt)\n",
+    printf("[GRAVITY] Captured %s snapshots: %d item(s), %d icon API view(s) + %d widget-sized view(s) (%.0f×%.0f pt)\n",
            isDock ? "dock" : "home screen",
            added,
            iconCount,
@@ -1328,7 +1328,7 @@ bool gravityreborn_stop_in_session(void)
 
     uint64_t ctrl = gl_icon_controller();
     if (!r_is_objc_ptr(ctrl)) {
-        printf("[GRAVITY REBORN] stop: SBIconController missing\n");
+        printf("[GRAVITY] stop: SBIconController missing\n");
         return false;
     }
 
@@ -1336,7 +1336,7 @@ bool gravityreborn_stop_in_session(void)
     if (!r_is_objc_ptr(state)) {
         int orphans = gl_cleanup_gravity_overlays_in_app_windows();
         if (orphans > 0)
-            printf("[GRAVITY REBORN] stop: removed %d orphaned overlay(s).\n", orphans);
+            printf("[GRAVITY] stop: removed %d orphaned overlay(s).\n", orphans);
         return true;
     }
 
@@ -1386,9 +1386,9 @@ bool gravityreborn_stop_in_session(void)
     gl_set_state(ctrl, 0);
     int orphans = gl_cleanup_gravity_overlays_in_app_windows();
     if (orphans > 0)
-        printf("[GRAVITY REBORN] Cleaned up %d orphaned overlay(s) and restored %d icons.\n", orphans, restoredIcons);
+        printf("[GRAVITY] Cleaned up %d orphaned overlay(s) and restored %d icons.\n", orphans, restoredIcons);
     else
-        printf("[GRAVITY REBORN] Restored %d icons to the home screen.\n", restoredIcons);
+        printf("[GRAVITY] Restored %d icons to the home screen.\n", restoredIcons);
     return true;
 }
 
@@ -1404,7 +1404,7 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
 
     uint64_t ctrl = gl_icon_controller();
     if (!r_is_objc_ptr(ctrl)) {
-        printf("[GRAVITY REBORN] SBIconController missing\n");
+        printf("[GRAVITY] SBIconController missing\n");
         return false;
     }
     (void)gravityreborn_stop_in_session();
@@ -1413,19 +1413,19 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
 
     uint64_t iconViewCls = r_class("SBIconView");
     if (!r_is_objc_ptr(iconViewCls)) {
-        printf("[GRAVITY REBORN] SpringBoard icon classes not found.\n");
+        printf("[GRAVITY] SpringBoard icon classes not found.\n");
         return false;
     }
     int iosMajor = gl_remote_ios_major();
     bool ios26Detected = iosMajor >= 26;
     bool ios17Detected = iosMajor == 17;
     bool useLiveIconPath = ios26Detected || ios17Detected;
-    printf("[GRAVITY REBORN] Using iOS %d %s path.\n",
+    printf("[GRAVITY] Using iOS %d %s path.\n",
            iosMajor > 0 ? iosMajor : 0,
            useLiveIconPath
                ? "live icon"
                : "snapshot");
-    printf("[GRAVITY REBORN] Resolving SpringBoard icon lists...\n");
+    printf("[GRAVITY] Resolving SpringBoard icon lists...\n");
 
     uint64_t mgr = gl_icon_manager(ctrl);
 
@@ -1434,7 +1434,7 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
     if (!r_is_objc_ptr(state) || !r_is_objc_ptr(groups)) {
         if (state) gl_release(state);
         if (groups) gl_release(groups);
-        printf("[GRAVITY REBORN] state allocation failed\n");
+        printf("[GRAVITY] state allocation failed\n");
         return false;
     }
 
@@ -1447,7 +1447,7 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
         if (!r_is_objc_ptr(listViewCls)) {
             gl_release(groups);
             gl_release(state);
-            printf("[GRAVITY REBORN] Home screen icon list class lookup failed.\n");
+            printf("[GRAVITY] Home screen icon list class lookup failed.\n");
             return false;
         }
 
@@ -1459,13 +1459,13 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
         uint64_t currentListView = gl_current_root_list_view_ios26_legacy(ctrl);
         if (r_is_objc_ptr(currentListView) &&
             r_msg2(currentListView, "isKindOfClass:", listViewCls, 0, 0, 0)) {
-            printf("[GRAVITY REBORN] Capturing current home screen page...\n");
+            printf("[GRAVITY] Capturing current home screen page...\n");
             if (gl_build_group(groups, currentListView, iconViewCls, config, false, true)) {
                 if (processedCount < LV_CAP) processed[processedCount++] = currentListView;
                 built++;
                 homeBuilt = true;
             } else {
-                printf("[GRAVITY REBORN] Current page was not ready; checking visible pages...\n");
+                printf("[GRAVITY] Current page was not ready; checking visible pages...\n");
             }
         }
 
@@ -1490,7 +1490,7 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
             if (!gl_view_has_visible_window_rect(listView)) continue;
             if (processedCount < LV_CAP) processed[processedCount++] = listView;
 
-            printf("[GRAVITY REBORN] Capturing visible home screen page %d/%d...\n",
+            printf("[GRAVITY] Capturing visible home screen page %d/%d...\n",
                    i + 1, count);
             if (gl_build_group(groups, listView, iconViewCls, config, false, true)) {
                 built++;
@@ -1501,27 +1501,27 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
         if (r_is_objc_ptr(dockListView) && config.includeDock &&
             !gl_ptr_seen(dockListView, processed, processedCount)) {
             if (processedCount < LV_CAP) processed[processedCount++] = dockListView;
-            printf("[GRAVITY REBORN] Capturing dock icons...\n");
+            printf("[GRAVITY] Capturing dock icons...\n");
             if (gl_build_group(groups, dockListView, iconViewCls, config, true, true)) {
                 built++;
                 dockBuilt = true;
             } else {
-                printf("[GRAVITY REBORN] Dock icons were not ready.\n");
+                printf("[GRAVITY] Dock icons were not ready.\n");
             }
         }
 
         if (built <= 0) {
             gl_release(groups);
             gl_release(state);
-            printf("[GRAVITY REBORN] No icon groups could be captured from %d visible page(s).\n",
+            printf("[GRAVITY] No icon groups could be captured from %d visible page(s).\n",
                    count);
             return false;
         }
 
-        printf("[GRAVITY REBORN] Installing physics behaviors in SpringBoard...\n");
+        printf("[GRAVITY] Installing physics behaviors in SpringBoard...\n");
         gl_dict_set(state, "groups", groups);
         gl_set_state(ctrl, state);
-        printf("[GRAVITY REBORN] Physics started — groups=%d home=%d dock=%d visiblePages=%d\n",
+        printf("[GRAVITY] Physics started — groups=%d home=%d dock=%d visiblePages=%d\n",
                built, homeBuilt, dockBuilt, count);
         printf("[WARN] TO STOP GRAVITY: USE APP SWITCHER TO RETURN TO CYANIDE AND DEACTIVATE.\n");
 
@@ -1538,7 +1538,7 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
         if (r_is_objc_ptr(currentListView)) {
             homeListResolved = true;
             if (!homeCaptureLogged) {
-                printf("[GRAVITY REBORN] Capturing home screen icon snapshots...\n");
+                printf("[GRAVITY] Capturing home screen icon snapshots...\n");
                 homeCaptureLogged = true;
             }
             if (gl_build_group(groups, currentListView, iconViewCls, config, false, false)) {
@@ -1547,12 +1547,12 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
                 break;
             }
         }
-        if (attempt == 0) printf("[GRAVITY REBORN] Waiting for home screen icon list/window...\n");
+        if (attempt == 0) printf("[GRAVITY] Waiting for home screen icon list/window...\n");
         usleep(100000);
     }
 
     if (!homeBuilt) {
-        printf("[GRAVITY REBORN] Home screen icon list %s on %s path.\n",
+        printf("[GRAVITY] Home screen icon list %s on %s path.\n",
                homeListResolved ? "was found, but could not be captured" : "was not found",
                "snapshot");
         gl_release(groups);
@@ -1561,10 +1561,10 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
     }
 
     if (config.includeDock) {
-        printf("[GRAVITY REBORN] Resolving dock icon list...\n");
+        printf("[GRAVITY] Resolving dock icon list...\n");
         uint64_t dockListView = gl_dock_list_view_for_path(ctrl, mgr, false);
         if (r_is_objc_ptr(dockListView)) {
-            printf("[GRAVITY REBORN] Capturing dock icon snapshots...\n");
+            printf("[GRAVITY] Capturing dock icon snapshots...\n");
             if (gl_build_group(groups, dockListView, iconViewCls, config, true, false)) {
                 built++;
                 dockBuilt = true;
@@ -1575,14 +1575,14 @@ bool gravityreborn_apply_in_session(GravityRebornConfig config)
     if (built <= 0) {
         gl_release(groups);
         gl_release(state);
-        printf("[GRAVITY REBORN] No icon groups created.\n");
+        printf("[GRAVITY] No icon groups created.\n");
         return false;
     }
 
-    printf("[GRAVITY REBORN] Installing physics behaviors in SpringBoard...\n");
+    printf("[GRAVITY] Installing physics behaviors in SpringBoard...\n");
     gl_dict_set(state, "groups", groups);
     gl_set_state(ctrl, state);
-    printf("[GRAVITY REBORN] Physics started — magnitude=%.1fx, bounce=%.2f, friction=%.2f%s\n",
+    printf("[GRAVITY] Physics started — magnitude=%.1fx, bounce=%.2f, friction=%.2f%s\n",
            config.magnitude, config.bounce, config.friction,
            dockBuilt ? ", dock included" : "");
     printf("[WARN] TO STOP GRAVITY: USE APP SWITCHER TO RETURN TO CYANIDE AND DEACTIVATE.\n");
@@ -1632,7 +1632,7 @@ bool gravityreborn_explosion_in_session(double force)
     }
 
     if (pulses > 0)
-        printf("[GRAVITY REBORN] Shake pulse applied to %d group(s).\n", pulses);
+        printf("[GRAVITY] Shake pulse applied to %d group(s).\n", pulses);
     return pulses > 0;
 }
 

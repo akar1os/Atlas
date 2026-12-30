@@ -1,40 +1,25 @@
 # Native integration required
 
-The Atlas repository format used by Cyanide downloads and runs JavaScript
-files. It does not compile Objective-C `.m` files or load native dylibs.
-The supplied `gravityreborn.m/.h` are therefore source files for a Cyanide
-build integration, not an installable native tweak by themselves.
+Cyanide repository feeds download and execute JavaScript. They do not compile Objective-C `.m` files or load a native dylib. Therefore installing this Atlas package alone does not activate physics.
 
-## Backend API
-The backend exports:
+## Adapted backend
+`gravityreborn.m/.h` are a renamed API adaptation of Cyanide's `Cyanide/tweaks/gravitylite.m/.h`. The backend uses Cyanide internal headers and remote-call infrastructure; it must be built inside the matching Cyanide source tree, not compiled as a standalone file from this repository.
+
+## Exported API
 - `gravityreborn_apply_in_session(GravityRebornConfig config)`
 - `gravityreborn_stop_in_session()`
 - `gravityreborn_explosion_in_session(double force)`
 - `gravityreborn_update_gravity_angle_in_session(double angle, double magnitude)`
 - `gravityreborn_forget_remote_state()`
 
-When applying, create a config with:
-- `includeDock = false` (Dock excluded)
-- `allowsRotation = true`
-- `magnitude`, `bounce`, `friction`, `resistance`,
-  `angularResistance`, and `explosionForce` set to validated values.
+For Home Screen only, set `config.includeDock = false`. Set `config.allowsRotation = true`; validate all numeric settings before passing them to the backend.
 
-## Build steps
-1. Add `gravityreborn.m` to the Cyanide Xcode target that already compiles
-   `gravitylite.m`.
-2. Ensure `gravityreborn.h` is in the target's header search path.
-3. Add a native activation path in Cyanide's RepoTweaks/QuickLoader flow:
-   recognize the exact package ID `akar1os.gravity.reborn` from the Atlas
-   source URL, and call `gravityreborn_apply_in_session(config)` when enabled.
-4. Call `gravityreborn_stop_in_session()` when disabled/uninstalled.
-5. Keep `includeDock = false`; the backend's own list-view discovery and
-   snapshot selection must also be reviewed to ensure only the Home Screen
-   root list is selected on the target iOS build.
-6. Build and test on a spare/test device first. Keep a recovery path to
-   disable the package if SpringBoard becomes unstable.
+## Required Cyanide-side work
+1. Add `gravityreborn.m` to the Cyanide Xcode target that already builds the corresponding Gravity Lite implementation, or replace the old implementation after preserving any other callers.
+2. Add the header to the target's header search path. Its imports (`remote_objc.h`, `sb_walk.h`, `../TaskRop/RemoteCall.h`, and `../LogTextView.h`) must resolve in the Cyanide source tree.
+3. Add an explicit native activation/deactivation path in Cyanide's trusted native code. A repo JavaScript script cannot call these C functions with the current bridge.
+4. Make activation use `includeDock = false`; audit the list-view selection for the target OS so only Home Screen icons are included.
+5. Build with the matching Xcode/toolchain and test on a spare device. Keep a recovery path to disable the feature if SpringBoard becomes unstable.
 
-## Compatibility warning
-The source archive identifies the user's device as iPhone 15 Pro Max / iOS
-27.0 / build 24A435, but this backend has not been compiled or runtime-tested
-against that OS build. SpringBoard private APIs can change between releases.
-Do not treat this source package as a tested or installable binary.
+## Compatibility
+Not compiled or runtime-tested on iPhone 15 Pro Max, iOS 27.0, build 24A435. SpringBoard private APIs can change and may crash or respring the device.

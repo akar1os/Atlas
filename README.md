@@ -1,16 +1,18 @@
-# Gravity Reborn — Atlas
+# Gravity Reborn
 
-A Cyanide repository package for Home Screen icon physics.
+Atlas source package for Gravity Reborn, based on the native Gravity Lite implementation included in Cyanide.
 
-## Package contents
+**Important:** the repository feed installs/runs JavaScript only. The Objective-C files in this repository are source code for integrating the native backend into a Cyanide build; they are not compiled by the repository feed and cannot be activated by installing this JavaScript package alone.
+
+## Features targeted
+- Home Screen icon physics: gravity, collisions, bounce and rotation.
+- Dock excluded (`includeDock = false`).
+- Gravity direction can be updated by the host integration (for device-motion control).
+
+## Files
 - `repotweaks.json`: Cyanide repository feed.
-- `GravityReborn.js`: repo script/loader notice.
-- `gravityreborn.h` and `gravityreborn.m`: native backend adapted from the Gravity Lite implementation in Cyanide-terminus.
-- `NATIVE-INTEGRATION.md`: required integration steps.
+- `GravityReborn.js`: JavaScript package entry point (status/notice only until native bridge integration exists).
+- `gravityreborn.m/.h`: native backend source adapted from Cyanide's `gravitylite.m/.h`.
+- `NATIVE-INTEGRATION.md`: integration and build notes.
 
-## Important
-The JavaScript repository package alone cannot run the native physics backend.
-The current Cyanide RepoTweaks JavaScript context does not expose a native
-Gravity bridge. The native files must be added to a Cyanide source build and
-wired to the package enabled state. Until then, the package is visible in
-Sources but installing/running the JS does not animate icons.
+No iOS 27.0 / build 24A435 compatibility claim is made until compiled and tested on-device.
