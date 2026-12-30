@@ -5,11 +5,11 @@
     {
       "id": "akar1os.gravity.reborn",
       "name": "Gravity Reborn",
-      "description": "Home Screen icon physics: gravity, collisions, bounce and motion steering. Dock excluded.",
-      "version": "1.0.1",
+      "description": "Home Screen icon physics with gravity, collisions, bounce and rotation. Dock excluded. Requires Cyanide native bridge.",
+      "version": "1.0.2",
       "symbol": "atom",
       "author": "akar1os",
-      "scriptURL": "https://raw.githubusercontent.com/akar1os/Atlas/main/GravityReborn.js"
+      "scriptURL": "https://raw.githubusercontent.com/akar1os/Atlas/feature/gravity-reborn-js-bridge/GravityReborn.js"
     }
   ]
 }
