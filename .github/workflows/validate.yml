@@ -1,0 +1,37 @@
+name: Validate Atlas package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate repository manifest
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("repotweaks.json").read_text(encoding="utf-8"))
+          assert data.get("repoName") == "Atlas", "repoName must be Atlas"
+          tweaks = data.get("tweaks")
+          assert isinstance(tweaks, list) and tweaks, "tweaks must be a non-empty list"
+          for tweak in tweaks:
+              for key in ("id", "name", "version", "scriptURL"):
+                  assert tweak.get(key), f"missing required field: {key}"
+          print("Atlas manifest: OK")
+          PY
+
+      - name: Check JavaScript syntax
+        run: node --check GravityReborn.js
